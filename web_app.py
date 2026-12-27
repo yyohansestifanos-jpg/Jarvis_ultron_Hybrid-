@@ -6,6 +6,33 @@ from hybrid_brain import HybridBrain
 app = Flask(__name__)
 brain = HybridBrain()
 
+@app.before_request
+def protect_app():
+
+    if request.path == "/health":
+        return None
+
+    username = os.environ.get("APP_USERNAME")
+    password = os.environ.get("APP_PASSWORD")
+
+    if not username or not password:
+        return jsonify({
+            "error": "Application security is not configured."
+        }), 503
+
+    auth = request.authorization
+
+    if (
+        not auth
+        or not hmac.compare_digest(auth.username, username)
+        or not hmac.compare_digest(auth.password, password)
+    ):
+        return (
+            "Login required",
+            401,
+            {"WWW-Authenticate": 'Basic realm="JARVIS AI"'}
+        )
+
 HTML = """
 <!DOCTYPE html>
 <html>
