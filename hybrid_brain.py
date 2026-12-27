@@ -1,6 +1,7 @@
 
 from jarvis_core import JarvisCore
 from ultron_core import UltronCore
+from ai_engine import AIEngine
 
 
 class HybridBrain:
@@ -8,16 +9,31 @@ class HybridBrain:
     def __init__(self):
         self.jarvis = JarvisCore()
         self.ultron = UltronCore()
+        self.ai = AIEngine()
 
     def process(self, message):
 
         jarvis_response = self.jarvis.respond(message)
-
         analysis = self.ultron.analyze(message)
+
+        try:
+            ai_response = self.ai.generate_response(message)
+
+            if ai_response and ai_response not in [
+                "AI configuration is missing.",
+                "Both AI providers are currently unavailable."
+            ]:
+                final_response = ai_response
+            else:
+                final_response = jarvis_response
+
+        except Exception as error:
+            print("AI Engine error:", error)
+            final_response = jarvis_response
 
         return {
             "assistant": "JARVIS",
-            "response": jarvis_response,
+            "response": final_response,
             "ultron_analysis": analysis,
             "system": "HYBRID ONLINE"
         }
@@ -41,3 +57,4 @@ if __name__ == "__main__":
 
         print("\nJARVIS:", result["response"])
         print("\nULTRON:", result["ultron_analysis"])
+
